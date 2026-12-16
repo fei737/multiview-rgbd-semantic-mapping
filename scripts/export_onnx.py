@@ -17,9 +17,10 @@ import torch.nn.functional as F
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from run_hypersim_mapping import load_segmentation_model
+from run_mapping import load_segmentation_model
 
 
 @contextmanager

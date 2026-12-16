@@ -1,78 +1,96 @@
-# Multi-View 3D Semantic Mapping, Evaluation & ONNX Deployment
+# RGB-D Multi-View 3D Semantic Mapping
 
-基于自研 RGB-D 语义分割模型 **GRSRNet-B** 的多视角三维体素语义建图、留出视角定量评估与 **ONNX / ONNXRuntime-GPU** 推理部署加速管线。在 **Apple Hypersim** 室内多视角序列上完成几何对齐核验、向量化体素融合提速、体素分辨率消融及推理部署基准测试。
+基于 RGB-D 语义分割模型（**GRSRNet-B**）的多视角三维体素语义建图、留出视角评估与 ONNXRuntime-GPU 推理加速管线。
 
----
+项目针对室内多视角 RGB-D 序列（Apple Hypersim）完成从几何对齐核验、向量化体素融合到模型部署加速的完整闭环，并提供基于原生 WebGL 的多场景交互式三维点云浏览页（`docs/index.html`，支持开启 GitHub Pages 在线查看）。
 
-## 1. 核心特性与工程亮点
-
-- **三维几何对齐与数值核验（`hypersim_io.py`, `geometry.py`）**
-  - 完成 Apple Hypersim 径向距离到光轴深度 $Z$ 的几何换算，统一 OpenGL 相机系与标准针孔坐标系约定。
-  - 利用数据集逐像素三维位置真值（`position.hdf5`）核验反投影精度：**3 个场景平均几何对齐误差 1.06 mm**。
-- **向量化体素级跨帧语义融合（`run_hypersim_mapping.py`, `fusion.py`）**
-  - 针对近处视角像素过密导致的投票偏置，设计 **“帧内先聚合、跨帧等权”** 机制。
-  - 采用 **21-bit 空间体素编码（`uint64`）+ NumPy 向量化分组聚合** 替代逐像素 Python 字典循环，单帧（`768×1024`）体素聚合提速 **22.9×**，留出视角查询提速 **158.5×**。
-  - 集成 **Open3D** 统计离群点滤波（`remove_statistical_outlier`）与二进制 `.ply` 语义/RGB 点云导出。
-- **ONNX 算子适配与 GPU 推理加速（`export_onnx_trt.py`）**
-  - 定位并修复 `GRSRNet-B` 中 CGR 模块 `adaptive_avg_pool2d` 在 ONNX 追踪时因输入静态形状不可见导致的导出报错，在导出期等价替换为静态 `avg_pool2d` 并通过 `onnx.checker` 校验。
-  - 基于 **ONNXRuntime-GPU（CUDAExecutionProvider + IOBinding + 全图优化）** 实现 `480×640` 双模态推理加速：**单帧延迟由 77.23 ms 降至 30.56 ms（延迟降低 60.4%，吞吐由 12.95 FPS 提升至 32.72 FPS，提速 2.53×）**；同时提供 TensorRT / Jetson 一键编译接口。
+![Pipeline](assets/pipeline.png)
 
 ---
 
-## 2. 定量实验与工程基准
+## 1. 定性效果与三维可视化
 
-### 2.1 多视角语义融合留出视角评估（Apple Hypersim 3 场景 / 18 共同类别，`0.05 m`）
+### 留出视角 2D 语义纠错对比
+在未参与建图的留出视角上，将融合后的三维体素地图反投影查回二维并与单帧预测对比（暗灰色表示未覆盖盲区或多数投票平票像素）：
 
-| 评估口径 | 单帧 GRSRNet-B | 多数投票融合 | 概率均值融合 | 概率融合相对单帧 |
+![Hold-out 2D Qualitative Comparison](assets/holdout_qualitative_2d.png)
+
+### 三场景三维语义地图总览（0.05 m 体素 + Open3D 离群点滤波）
+![3D Scenes Overview](assets/scenes_3d_overview.png)
+
+- **交互式三维浏览**：在线浏览 [3D 交互式语义地图](https://fei737.github.io/multiview-rgbd-semantic-mapping/)（或本地打开 [docs/index.html](docs/index.html)），支持 3 个场景切换、`Prob. Fusion / Majority Vote / Fused RGB / View Support` 四种着色模式、按最低观测帧数过滤以及点击类别单独高亮。
+
+---
+
+## 2. 定量实验与工程性能基准
+
+### 2.1 留出视角评估（Apple Hypersim 3 场景 × 7 建图帧 / 3 留出帧，18 个真值共同类别）
+- 几何对齐精度（对照数据集逐像素 `position.hdf5` 真值）：三场景平均误差 **1.06 mm**（`0.67 / 0.99 / 1.51 mm`）。
+
+| 评估口径 | 单帧 GRSRNet-B | 多数投票融合 | 概率均值融合 | 概率融合增益 |
 | :--- | :---: | :---: | :---: | :---: |
-| **留出视角全体有效像素 mIoU** | 27.22% | 29.99% | **31.30%** | **+4.08%** |
-| **地图覆盖区域有效像素 mIoU** | 28.34% | 31.32% | **32.60%** | **+4.26%** |
-| **有效像素地图覆盖率** | — | 92.38%（确定投票 82.29%） | **92.38%** | — |
+| 留出视角全体有效像素 mIoU | 27.22% | 29.99% | **31.30%** | **+4.08%** |
+| 地图覆盖区域有效像素 mIoU | 28.34% | 31.32% | **32.60%** | **+4.26%** |
+| 有效像素地图覆盖率 | — | 92.38%（确定投票 82.29%） | **92.38%** | — |
 
-### 2.2 体素分辨率消融实验（精度 vs 覆盖率 vs 存储）
+### 2.2 体素分辨率消融与运行时加速（RTX 4090 D）
 
-| 体素边长 `voxel_size` | 场均体素数 | 留出覆盖率 | 单帧 mIoU | 多数投票 mIoU | 概率均值 mIoU |
-| :---: | :---: | :---: | :---: | :---: | :---: |
-| `0.02 m` | 196,179 | 91.45% | 27.32% | 30.65% | **32.13%** |
-| **`0.05 m`（默认）** | **36,670（-81.3%）** | **92.38%** | 27.32% | 30.00% | **31.24%** |
-| `0.10 m` | 9,814 | 93.31% | 27.32% | 29.40% | 30.56% |
+![Ablation and Speedup](assets/ablation_and_speedup.png)
 
-### 2.3 工程性能加速基准（RTX 4090 D）
-
-| 优化模块 | 优化前（基线） | 优化后 | 加速比 / 收益 |
+| 优化项 | 基线 | 优化后 | 收益 |
 | :--- | :---: | :---: | :---: |
-| **GRSRNet-B 推理（`480×640`）** | PyTorch FP32：`77.23 ms` (`12.95 FPS`) | ORT-GPU FP32：`30.56 ms` (`32.72 FPS`) | **2.53×（延迟 -60.4%，像素一致率 98.81%）** |
-| **单帧体素聚合（`768×1024`）** | Python 字典循环：`13,190.1 ms` | 21-bit 编码 + NumPy 向量化：`575.6 ms` | **22.9×** |
-| **留出视角体素查询（`768×1024`）** | Python 字典循环：`9,513.9 ms` | `searchsorted` 向量化查询：`60.0 ms` | **158.5×** |
+| GRSRNet-B 推理（`480×640`） | PyTorch FP32：`77.23 ms` (`12.95 FPS`) | ORT-GPU FP32：`30.56 ms` (`32.72 FPS`) | **延迟 -60.4%（2.53×）**，一致率 98.81% |
+| 单帧体素聚合（`768×1024`） | Python 字典循环：`13,190.1 ms` | 21-bit 编码 + NumPy 向量化：`575.6 ms` | **22.9×** |
+| 留出视角体素查询（`768×1024`） | Python 字典循环：`9,513.9 ms` | `searchsorted` 向量化查询：`60.0 ms` | **158.5×** |
+| 体素分辨率（`0.02 → 0.05 m`） | 场均 `196,179` 体素，mIoU `32.13%` | 场均 `36,670` 体素，mIoU `31.24%` | **存储 -81.3%**，覆盖率 `92.38%` |
 
 ---
 
-## 3. 点云可视化效果
+## 3. 逐类误差分析
 
-### 场景 `ai_001_001`（RGB 点云 vs 语义融合点云）
-![ai_001_001](assets/ai_001_001_mapping.png)
+![Per-class IoU Gain](assets/per_class_iou_gain.png)
 
-### 场景 `ai_001_003`（RGB 点云 vs 语义融合点云）
-![ai_001_003](assets/ai_001_003_mapping.png)
+1. **多视角互补显著修正单帧误检**：`towel`（+29.4%）、`sink`（+27.4%）、`bathtub`（+17.2%）、`mirror`（+15.8%）等存在局部遮挡或反光的物体提升明显。
+2. **平票消解**：多数投票在双视角意见分歧时产生约 **10.1%** 的平票未定像素（确定覆盖率从 92.38% 降至 82.29%）；概率均值融合保留完整后验分布，消除了平票并带来 +1.31% 的额外提升。
+3. **当前瓶颈**：留出视角边缘存在约 **7.6%** 未观测盲区，拉低了 `wall/floor` 在全体有效像素口径下的召回；`0.05 m` 体素量化会使 `box` 等细小物体边缘混入相邻背景标签。
 
 ---
 
-## 4. 快速复现
+## 4. 关键实现说明
+
+- **几何对齐（`src/hypersim_io.py`, `src/geometry.py`）**：将 Hypersim 光心径向距离换算为光轴深度 $Z = d / \sqrt{((u-c_x)/f_x)^2 + ((v-c_y)/f_y)^2 + 1}$，通过右乘 $\text{diag}(1,-1,-1)$ 将 OpenGL 相机系转换为针孔系，并按 `meters_per_asset_unit` 统一米制尺度。
+- **帧内先聚合、跨帧等权（`scripts/run_mapping.py`）**：避免近处视角像素过密主导跨帧投票；将三维体素索引偏移 $2^{20}$ 后按每维 21 bit 打包为 `uint64`（零冲突、可排序），配合 `np.unique` 与 `np.searchsorted` 完成向量化聚合与查询。
+- **ONNX 算子适配（`scripts/export_onnx.py`）**：导出 GRSRNet-B 时，CGR 模块中的 `F.adaptive_avg_pool2d` 因前序操作导致静态输入尺寸不可见而触发追踪报错，通过在导出上下文中按整除步长等价替换为静态 `F.avg_pool2d` 实现无损导出，并通过 `onnx.checker` 校验；脚本同时保留 TensorRT FP16 引擎构建接口。
+
+---
+
+## 5. 目录结构与运行方式
+
+```text
+rgbd-semantic-mapping/
+├── src/               # 核心模块：geometry / fusion / metrics / hypersim_io / query
+├── scripts/           # 管线脚本：download_hypersim / run_mapping / run_ablation / export_onnx
+├── tests/             # 单元测试（几何反投影、负坐标编码、平票与累计 mIoU）
+├── assets/            # 管线图、2D/3D 可视化图、消融与误差分析图
+├── docs/              # 原生 WebGL 多场景交互式 3D 展示页（可直接开 GitHub Pages）
+├── requirements.txt
+└── README.md
+```
 
 ```bash
-# 1. 下载 Apple Hypersim 3 场景最小多视角子集（约 14 MB）
-python download_hypersim_subset.py
+# 安装依赖 & 运行单元测试
+pip install -r requirements.txt
+python -m unittest discover -s tests -v
 
-# 2. 端到端多视角语义建图、留出评估与 Open3D 点云导出
-CUDA_VISIBLE_DEVICES=0 python run_hypersim_mapping.py --voxel-size 0.05
+# 1. 按需拉取 Apple Hypersim 3 场景最小子集（约 14 MB）
+python scripts/download_hypersim.py
 
-# 3. 向量化加速对比 + 体素分辨率（0.02 / 0.05 / 0.10 m）消融
-CUDA_VISIBLE_DEVICES=0 python benchmark_mapping_ablation.py
+# 2. 运行多视角建图、留出评估与 Open3D 点云导出
+CUDA_VISIBLE_DEVICES=0 python scripts/run_mapping.py --voxel-size 0.05
 
-# 4. 导出 GRSRNet-B ONNX 并执行 ONNXRuntime-GPU 基准测试
-CUDA_VISIBLE_DEVICES=0 python export_onnx_trt.py --skip-trt
+# 3. 运行向量化测速与 0.02/0.05/0.10 m 体素消融
+CUDA_VISIBLE_DEVICES=0 python scripts/run_ablation.py
 
-# 5. （可选，在装有 TensorRT 的主机或 Jetson 上一键构建 FP16 引擎）
-trtexec --onnx=../../outputs/semantic_mapping/deploy/grsrnet_b_480x640.onnx \
-        --saveEngine=grsrnet_b_fp16.engine --fp16
+# 4. 导出 ONNX 并运行 ONNXRuntime-GPU 推理加速基准
+CUDA_VISIBLE_DEVICES=0 python scripts/export_onnx.py --skip-trt
 ```

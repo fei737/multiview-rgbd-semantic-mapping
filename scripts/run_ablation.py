@@ -11,13 +11,14 @@ import torch
 
 REPO_ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(REPO_ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from check_two_views import add_frame_observations, add_frame_probabilities
 from hypersim_io import HypersimScene
 from metrics import class_iou
 from query import query_semantic_map
-from run_hypersim_mapping import (
+from run_mapping import (
     aggregate_single_frame_voxels,
     compute_metrics_from_accum,
     fuse_multiview_voxels,
