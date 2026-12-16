@@ -1,0 +1,468 @@
+{
+  "voxel_m": 0.05,
+  "coverage_pct": 90.9658,
+  "mean_alignment_mm": 1.01263,
+  "metrics": {
+    "all_valid": {
+      "majority": {
+        "pixels": 439889,
+        "classes": 18,
+        "miou_pct": 30.7284,
+        "accuracy_pct": 61.6124
+      },
+      "probability": {
+        "pixels": 439889,
+        "classes": 18,
+        "miou_pct": 32.1117,
+        "accuracy_pct": 64.8009
+      },
+      "pixel_weighted": {
+        "pixels": 439889,
+        "classes": 18,
+        "miou_pct": 33.2217,
+        "accuracy_pct": 63.3501
+      },
+      "single": {
+        "pixels": 439889,
+        "classes": 18,
+        "miou_pct": 27.3367,
+        "accuracy_pct": 69.8888
+      },
+      "abstain_filled": {
+        "pixels": 439889,
+        "classes": 18,
+        "miou_pct": 32.1379,
+        "accuracy_pct": 64.7886
+      }
+    },
+    "covered_valid": {
+      "majority": {
+        "pixels": 400130,
+        "classes": 18,
+        "miou_pct": 32.3901,
+        "accuracy_pct": 67.7345
+      },
+      "probability": {
+        "pixels": 400130,
+        "classes": 18,
+        "miou_pct": 33.7444,
+        "accuracy_pct": 71.2398
+      },
+      "pixel_weighted": {
+        "pixels": 400130,
+        "classes": 18,
+        "miou_pct": 34.7351,
+        "accuracy_pct": 69.6449
+      },
+      "single": {
+        "pixels": 400130,
+        "classes": 18,
+        "miou_pct": 28.7022,
+        "accuracy_pct": 72.7706
+      },
+      "abstain_filled": {
+        "pixels": 400130,
+        "classes": 18,
+        "miou_pct": 33.7694,
+        "accuracy_pct": 71.2264
+      }
+    },
+    "certain": {
+      "majority": {
+        "pixels": 351793,
+        "classes": 18,
+        "miou_pct": 35.4976,
+        "accuracy_pct": 77.0413
+      },
+      "probability": {
+        "pixels": 351793,
+        "classes": 18,
+        "miou_pct": 35.4818,
+        "accuracy_pct": 77.0567
+      },
+      "pixel_weighted": {
+        "pixels": 351793,
+        "classes": 18,
+        "miou_pct": 34.9771,
+        "accuracy_pct": 74.9213
+      },
+      "single": {
+        "pixels": 351793,
+        "classes": 18,
+        "miou_pct": 31.1313,
+        "accuracy_pct": 78.4402
+      },
+      "abstain_filled": {
+        "pixels": 351793,
+        "classes": 18,
+        "miou_pct": 35.4976,
+        "accuracy_pct": 77.0413
+      }
+    }
+  },
+  "scenes": {
+    "ai_001_001": {
+      "voxels": 15758,
+      "map_frames": [
+        0,
+        2,
+        6,
+        8,
+        12,
+        14,
+        18
+      ],
+      "holdout_frames": [
+        4,
+        10,
+        16
+      ],
+      "depth_valid": 147456,
+      "covered": 141536,
+      "alignment_mm": {
+        "0": 0.6702141254208982,
+        "10": 0.7245264132507145
+      },
+      "metrics": {
+        "all_valid": {
+          "majority": {
+            "pixels": 147264,
+            "classes": 12,
+            "miou_pct": 44.7795,
+            "accuracy_pct": 83.1133
+          },
+          "probability": {
+            "pixels": 147264,
+            "classes": 12,
+            "miou_pct": 45.8022,
+            "accuracy_pct": 85.8642
+          },
+          "pixel_weighted": {
+            "pixels": 147264,
+            "classes": 12,
+            "miou_pct": 46.4543,
+            "accuracy_pct": 84.1529
+          },
+          "single": {
+            "pixels": 147264,
+            "classes": 12,
+            "miou_pct": 41.3225,
+            "accuracy_pct": 87.9163
+          },
+          "abstain_filled": {
+            "pixels": 147264,
+            "classes": 12,
+            "miou_pct": 46.0998,
+            "accuracy_pct": 85.7705
+          }
+        },
+        "covered_valid": {
+          "majority": {
+            "pixels": 141347,
+            "classes": 12,
+            "miou_pct": 45.5921,
+            "accuracy_pct": 86.5926
+          },
+          "probability": {
+            "pixels": 141347,
+            "classes": 12,
+            "miou_pct": 46.6219,
+            "accuracy_pct": 89.4586
+          },
+          "pixel_weighted": {
+            "pixels": 141347,
+            "classes": 12,
+            "miou_pct": 47.2482,
+            "accuracy_pct": 87.6757
+          },
+          "single": {
+            "pixels": 141347,
+            "classes": 12,
+            "miou_pct": 41.3468,
+            "accuracy_pct": 87.5703
+          },
+          "abstain_filled": {
+            "pixels": 141347,
+            "classes": 12,
+            "miou_pct": 46.9182,
+            "accuracy_pct": 89.3609
+          }
+        },
+        "certain": {
+          "majority": {
+            "pixels": 133098,
+            "classes": 12,
+            "miou_pct": 48.5987,
+            "accuracy_pct": 91.9593
+          },
+          "probability": {
+            "pixels": 133098,
+            "classes": 12,
+            "miou_pct": 48.1486,
+            "accuracy_pct": 92.063
+          },
+          "pixel_weighted": {
+            "pixels": 133098,
+            "classes": 12,
+            "miou_pct": 48.0378,
+            "accuracy_pct": 91.6595
+          },
+          "single": {
+            "pixels": 133098,
+            "classes": 12,
+            "miou_pct": 43.1942,
+            "accuracy_pct": 89.6107
+          },
+          "abstain_filled": {
+            "pixels": 133098,
+            "classes": 12,
+            "miou_pct": 48.5987,
+            "accuracy_pct": 91.9593
+          }
+        }
+      }
+    },
+    "ai_001_002": {
+      "voxels": 30657,
+      "map_frames": [
+        0,
+        2,
+        6,
+        8,
+        12,
+        14,
+        18
+      ],
+      "holdout_frames": [
+        4,
+        10,
+        16
+      ],
+      "depth_valid": 147456,
+      "covered": 125274,
+      "alignment_mm": {
+        "0": 0.990792759694159,
+        "10": 0.8928731549531221
+      },
+      "metrics": {
+        "all_valid": {
+          "majority": {
+            "pixels": 147425,
+            "classes": 4,
+            "miou_pct": 27.1349,
+            "accuracy_pct": 32.8818
+          },
+          "probability": {
+            "pixels": 147425,
+            "classes": 4,
+            "miou_pct": 28.3927,
+            "accuracy_pct": 36.4212
+          },
+          "pixel_weighted": {
+            "pixels": 147425,
+            "classes": 4,
+            "miou_pct": 37.4846,
+            "accuracy_pct": 40.3039
+          },
+          "single": {
+            "pixels": 147425,
+            "classes": 4,
+            "miou_pct": 35.4541,
+            "accuracy_pct": 49.0683
+          },
+          "abstain_filled": {
+            "pixels": 147425,
+            "classes": 4,
+            "miou_pct": 28.4999,
+            "accuracy_pct": 36.4707
+          }
+        },
+        "covered_valid": {
+          "majority": {
+            "pixels": 125243,
+            "classes": 4,
+            "miou_pct": 28.896,
+            "accuracy_pct": 38.7056
+          },
+          "probability": {
+            "pixels": 125243,
+            "classes": 4,
+            "miou_pct": 30.0244,
+            "accuracy_pct": 42.8719
+          },
+          "pixel_weighted": {
+            "pixels": 125243,
+            "classes": 4,
+            "miou_pct": 39.0716,
+            "accuracy_pct": 47.4422
+          },
+          "single": {
+            "pixels": 125243,
+            "classes": 4,
+            "miou_pct": 37.7903,
+            "accuracy_pct": 51.1885
+          },
+          "abstain_filled": {
+            "pixels": 125243,
+            "classes": 4,
+            "miou_pct": 30.1371,
+            "accuracy_pct": 42.9301
+          }
+        },
+        "certain": {
+          "majority": {
+            "pixels": 94991,
+            "classes": 4,
+            "miou_pct": 35.0356,
+            "accuracy_pct": 51.0322
+          },
+          "probability": {
+            "pixels": 94991,
+            "classes": 4,
+            "miou_pct": 34.8621,
+            "accuracy_pct": 50.9554
+          },
+          "pixel_weighted": {
+            "pixels": 94991,
+            "classes": 4,
+            "miou_pct": 35.6175,
+            "accuracy_pct": 51.348
+          },
+          "single": {
+            "pixels": 94991,
+            "classes": 4,
+            "miou_pct": 40.8519,
+            "accuracy_pct": 61.1942
+          },
+          "abstain_filled": {
+            "pixels": 94991,
+            "classes": 4,
+            "miou_pct": 35.0356,
+            "accuracy_pct": 51.0322
+          }
+        }
+      }
+    },
+    "ai_001_003": {
+      "voxels": 46879,
+      "map_frames": [
+        0,
+        2,
+        6,
+        8,
+        12,
+        14,
+        18
+      ],
+      "holdout_frames": [
+        4,
+        10,
+        16
+      ],
+      "depth_valid": 145216,
+      "covered": 133556,
+      "alignment_mm": {
+        "0": 1.5159806935116649,
+        "10": 1.2813828652724624
+      },
+      "metrics": {
+        "all_valid": {
+          "majority": {
+            "pixels": 145200,
+            "classes": 13,
+            "miou_pct": 24.1787,
+            "accuracy_pct": 68.9766
+          },
+          "probability": {
+            "pixels": 145200,
+            "classes": 13,
+            "miou_pct": 25.0328,
+            "accuracy_pct": 72.2528
+          },
+          "pixel_weighted": {
+            "pixels": 145200,
+            "classes": 13,
+            "miou_pct": 24.2992,
+            "accuracy_pct": 65.6508
+          },
+          "single": {
+            "pixels": 145200,
+            "classes": 13,
+            "miou_pct": 24.5613,
+            "accuracy_pct": 72.7445
+          },
+          "abstain_filled": {
+            "pixels": 145200,
+            "classes": 13,
+            "miou_pct": 25.2065,
+            "accuracy_pct": 72.2603
+          }
+        },
+        "covered_valid": {
+          "majority": {
+            "pixels": 133540,
+            "classes": 13,
+            "miou_pct": 27.1583,
+            "accuracy_pct": 74.9993
+          },
+          "probability": {
+            "pixels": 133540,
+            "classes": 13,
+            "miou_pct": 27.9458,
+            "accuracy_pct": 78.5615
+          },
+          "pixel_weighted": {
+            "pixels": 133540,
+            "classes": 13,
+            "miou_pct": 26.9476,
+            "accuracy_pct": 71.3831
+          },
+          "single": {
+            "pixels": 133540,
+            "classes": 13,
+            "miou_pct": 26.127,
+            "accuracy_pct": 77.3469
+          },
+          "abstain_filled": {
+            "pixels": 133540,
+            "classes": 13,
+            "miou_pct": 28.1204,
+            "accuracy_pct": 78.5697
+          }
+        },
+        "certain": {
+          "majority": {
+            "pixels": 123704,
+            "classes": 13,
+            "miou_pct": 29.3902,
+            "accuracy_pct": 80.9626
+          },
+          "probability": {
+            "pixels": 123704,
+            "classes": 13,
+            "miou_pct": 29.1617,
+            "accuracy_pct": 80.9537
+          },
+          "pixel_weighted": {
+            "pixels": 123704,
+            "classes": 13,
+            "miou_pct": 28.483,
+            "accuracy_pct": 75.0137
+          },
+          "single": {
+            "pixels": 123704,
+            "classes": 13,
+            "miou_pct": 26.9409,
+            "accuracy_pct": 79.6644
+          },
+          "abstain_filled": {
+            "pixels": 123704,
+            "classes": 13,
+            "miou_pct": 29.3902,
+            "accuracy_pct": 80.9626
+          }
+        }
+      }
+    }
+  }
+}
